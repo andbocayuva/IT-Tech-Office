@@ -2,7 +2,7 @@ import express, { type Express } from "express";
 import session from "express-session";
 import passport from "passport";
 import type { Config } from "./config.js";
-import { setupAuth } from "./auth.js";
+import { setupAuth, requireAuth } from "./auth.js";
 
 export function createApp(cfg: Config, extra?: (app: Express) => void): Express {
   const app = express();
@@ -15,6 +15,7 @@ export function createApp(cfg: Config, extra?: (app: Express) => void): Express 
   app.use(passport.session());
   app.get("/healthz", (_req, res) => res.send("ok"));
   setupAuth(app, cfg);
+  app.use("/api", requireAuth);
   extra?.(app);
   return app;
 }
