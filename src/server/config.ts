@@ -21,3 +21,9 @@ export function loadConfig(env = process.env): Config {
     dbPath: env.DB_PATH ?? "data/office.db",
   };
 }
+
+export function assertSecureConfig(cfg: Config, nodeEnv = process.env.NODE_ENV) {
+  if (nodeEnv !== "production") return;
+  if (["dev-secret", "troque-isto", ""].includes(cfg.sessionSecret) || cfg.sessionSecret.length < 16)
+    throw new Error("SESSION_SECRET ausente ou fraco (mín. 16 caracteres) — defina no .env");
+}

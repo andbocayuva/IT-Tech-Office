@@ -26,8 +26,9 @@ export function setupAuth(app: Express, cfg: Config) {
           callbackURL: `${cfg.baseUrl}/auth/google/callback`,
         },
         (_at, _rt, profile, done) => {
-          const email = profile.emails?.[0]?.value ?? "";
-          if (!isAllowed(email, cfg.allowedEmails)) return done(null, false);
+          const e0: any = profile.emails?.[0];
+          const email = e0?.value ?? "";
+          if (e0?.verified === false || !isAllowed(email, cfg.allowedEmails)) return done(null, false);
           done(null, { email, name: profile.displayName });
         },
       ),
@@ -39,7 +40,7 @@ export function setupAuth(app: Express, cfg: Config) {
       (_req, res) => res.redirect("/"),
     );
   }
-  app.get("/auth/logout", (req, res) => {
+  app.post("/auth/logout", (req, res) => {
     req.logout(() => res.redirect("/"));
   });
   app.get("/api/me", requireAuth, (req, res) => res.json(req.user));

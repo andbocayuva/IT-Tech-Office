@@ -6,7 +6,7 @@ export interface ChatMsg { role: "user" | "assistant"; content: string }
 export interface RunDeps { client: Pick<Anthropic, "messages"> }
 
 export function makeClient(apiKey?: string): RunDeps["client"] {
-  return new Anthropic({ apiKey });
+  return new Anthropic({ apiKey: apiKey || "unset" });
 }
 
 export async function runAgent(def: AgentDef, messages: ChatMsg[], deps: RunDeps): Promise<string> {

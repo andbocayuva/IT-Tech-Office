@@ -5,7 +5,7 @@ import { MODEL_IDS } from "../agents/runner.js";
 export interface Quote { item: string; priceBrl: number; sourceUrl: string; quotedAt: string }
 
 export function saveQuote(db: Db, q: Quote): boolean {
-  if (!Number.isFinite(q.priceBrl) || q.priceBrl <= 0 || !q.sourceUrl?.trim() || !q.quotedAt) return false;
+  if (!Number.isFinite(q.priceBrl) || q.priceBrl <= 0 || !/^https?:\/\//i.test(q.sourceUrl ?? "") || !q.quotedAt) return false;
   db.prepare("INSERT INTO quotes(item, price_brl, source_url, quoted_at) VALUES (?,?,?,?)").run(q.item, q.priceBrl, q.sourceUrl, q.quotedAt);
   return true;
 }
@@ -31,6 +31,7 @@ export async function researchPrices(items: string[], deps: { db: Db; run: RunDe
     let arr: any[] = [];
     try { arr = JSON.parse(m[0]); } catch { continue; }
     for (const o of arr) {
+      if (!o || typeof o !== "object") continue;
       const q: Quote = { item, priceBrl: Number(o.priceBrl), sourceUrl: String(o.sourceUrl ?? ""), quotedAt: new Date().toISOString().slice(0, 10) };
       if (saveQuote(deps.db, q)) saved.push(q);
     }

@@ -15,7 +15,7 @@ import type { Plan } from "./simulate.js";
 
 /** Menor nº de unidades com N+1 dentro do orçamento; senão o mínimo que atende a carga; senão null. */
 export function buildPlan(opt: Option, load: number, budgetBrl: number): Plan | null {
-  const maxN = Math.floor(budgetBrl / opt.priceBrl);
+  const maxN = Math.min(Math.floor(budgetBrl / opt.priceBrl), 1000);
   const needed = Math.ceil(load / opt.capacity);
   const n1 = needed + 1;
   const n = n1 <= maxN ? n1 : needed <= maxN ? needed : 0;

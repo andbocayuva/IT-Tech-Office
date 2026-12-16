@@ -20,7 +20,7 @@ async function boot() {
   }
   const user = await me.json();
   $("hud").textContent = `${user.name} · ${user.email} · `;
-  const out = document.createElement("a"); out.href = "/auth/logout"; out.textContent = "sair"; out.style.color = "#9bc"; $("hud").appendChild(out);
+  const out = document.createElement("a"); out.href = "#"; out.textContent = "sair"; out.style.color = "#9bc"; out.onclick = async (e) => { e.preventDefault(); await fetch("/auth/logout", { method: "POST" }); location.reload(); }; $("hud").appendChild(out);
   const office = mountOffice($("office"), rooms, openPanel);
   (window as any).designDemo = (body: unknown) => runDesign(office, body);
 }

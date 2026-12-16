@@ -16,8 +16,8 @@ export function registerInfraRoutes(app: Express, deps: { db: Db; run: RunDeps; 
 
   app.post("/api/infra/design", (req, res) => {
     const { budgetBrl, load, options } = req.body ?? {};
-    if (!(budgetBrl > 0) || !(load > 0) || !Array.isArray(options)) return res.status(400).json({ error: "budgetBrl, load e options são obrigatórios" });
-    const ranked = rankOptions(options as Option[], budgetBrl);
+    if (!(budgetBrl > 0) || !(load > 0) || load > 1e7 || !Array.isArray(options) || options.length > 200) return res.status(400).json({ error: "budgetBrl, load e options são obrigatórios" });
+    const ranked = rankOptions((options as Option[]).filter((o) => Number.isFinite(o?.watts)), budgetBrl);
     if (!ranked.ranked.length) return res.json({ ...ranked, plan: null, sim: null });
     for (const choice of ranked.ranked) {
       const plan = buildPlan(choice, load, budgetBrl);
