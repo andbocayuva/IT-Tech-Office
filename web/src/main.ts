@@ -1,4 +1,5 @@
-import { mountOffice } from "./scene/office.js";
+import { mountOffice, type Office } from "./scene/office.js";
+import { renderRack } from "./scene/rack3d.js";
 import type { RoomDef } from "../../src/shared/layout.js";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,7 +21,8 @@ async function boot() {
   const user = await me.json();
   $("hud").textContent = `${user.name} · ${user.email} · `;
   const out = document.createElement("a"); out.href = "/auth/logout"; out.textContent = "sair"; out.style.color = "#9bc"; $("hud").appendChild(out);
-  mountOffice($("office"), rooms, openPanel);
+  const office = mountOffice($("office"), rooms, openPanel);
+  (window as any).designDemo = (body: unknown) => runDesign(office, body);
 }
 
 function openPanel(agentId: string) {
@@ -42,3 +44,12 @@ $<HTMLFormElement>("f").onsubmit = async (e) => {
   $("log").textContent += `${current}: ${j.reply ?? j.error}\n`;
 };
 boot();
+
+async function runDesign(office: Office, body: unknown) {
+  const r = await fetch("/api/infra/design", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  $("design").style.display = "block";
+  if (!j.plan) { $("simout").textContent = j.reason ?? j.error; return; }
+  renderRack(office.scene, j.plan);
+  $("simout").textContent = `Escolha: ${j.choice.model} x${j.plan.units.length}\nCarga ${j.sim.loadPct}% · N+1: ${j.sim.redundant ? "sim" : "não"}\n${j.sim.kw} kW · ${Math.round(j.sim.btu)} BTU/h\n${j.sim.warnings.join("\n")}`;
+}
