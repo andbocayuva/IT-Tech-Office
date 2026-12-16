@@ -1,1 +1,1 @@
-{ "id": "infra-specialist", "name": "Especialista de Infraestrutura", "model": "opus", "skills": [], "delegates": ["price-researcher", "infra-designer"] }
+{ "id": "infra-specialist", "name": "Especialista de Infraestrutura", "model": "opus", "skills": ["microsoft/azure-skills@azure-enterprise-infra-planner"], "delegates": ["price-researcher", "infra-designer"] }
